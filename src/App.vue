@@ -55,7 +55,7 @@ const { logoSrc, logoAlt } = useOverlay()
     <div class="led-green"></div>
 
     <div class="badge">
-      <img class="badge__logo" :src="logoSrc" :alt="logoAlt">
+      <img v-if="logoSrc" class="badge__logo" :src="logoSrc" :alt="logoAlt">
     </div>
 
   </div>

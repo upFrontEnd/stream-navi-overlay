@@ -100,7 +100,7 @@ const COMPAGNIES = {
 }
 ```
 
-Chaque logo doit exister dans `src/assets/logos/` (PNG ou SVG, fond transparent) ; il est integre directement dans `dist/index.html` au build. Si le fichier est absent ou que le code ne correspond a aucune compagnie, le bandeau reste vide.
+Chaque logo doit exister dans `src/assets/logos/` (PNG ou SVG, fond transparent, rogne au plus pres sans marges vides) ; il est agrandi ou reduit automatiquement pour remplir le bandeau sans deformation, et integre directement dans `dist/index.html` au build. Si le fichier est absent ou que le code ne correspond a aucune compagnie, le bandeau reste vide.
 
 ## Screenshot automatique (CI)
 
