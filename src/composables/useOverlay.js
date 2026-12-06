@@ -24,7 +24,7 @@ const COMPAGNIES = {
   CRL: { nom: 'Corsair',           logo: 'corsair.png' },
   FWI: { nom: 'Air Caraibes',      logo: 'air-caraibes.svg' },
   TAP: { nom: 'TAP Air Portugal',  logo: 'tap-air-portugal.svg' },
-  SWR: { nom: 'SWISS',             logo: 'swiss.svg' },
+  SWR: { nom: 'SWISS',             logo: 'swiss.png' },
   AUA: { nom: 'Austrian Airlines', logo: 'austrian.svg' },
   DAT: { nom: 'Brussels Airlines', logo: 'brussels-airlines.svg' },
   NAX: { nom: 'Norwegian',         logo: 'norwegian.svg' },
@@ -47,7 +47,7 @@ const COMPAGNIES = {
 const PARAMETRE = 'cie'
 
 /* Intervalle de polling SimBrief (ms) */
-const SIMBRIEF_INTERVALLE_MS = 30000
+const SIMBRIEF_INTERVALLE_MS = 20000
 
 const CURRENT_BUILD_TIME = typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : 0
 
