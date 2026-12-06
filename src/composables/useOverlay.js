@@ -7,7 +7,12 @@
 
 import { ref, onMounted } from 'vue'
 
-const DOSSIER_LOGOS = 'logos/'
+/* Logos intégrés au bundle (data URI dans dist/index.html), indexés par nom de fichier */
+const LOGOS = Object.fromEntries(
+  Object.entries(
+    import.meta.glob('../assets/logos/*', { eager: true, query: '?url', import: 'default' })
+  ).map(([chemin, url]) => [chemin.split('/').pop(), url])
+)
 
 const COMPAGNIES = {
   AFR: { nom: 'Air France',        logo: 'air-france.svg' },
@@ -58,9 +63,9 @@ export function useOverlay() {
   function afficher(code) {
     const cle = String(code || '').trim().toUpperCase()
     const compagnie = COMPAGNIES[cle]
-    if (!compagnie || !compagnie.logo) return
+    if (!compagnie || !LOGOS[compagnie.logo]) return
     logoAlt.value = compagnie.nom
-    logoSrc.value = DOSSIER_LOGOS + compagnie.logo
+    logoSrc.value = LOGOS[compagnie.logo]
   }
 
   /* Priorité : ?simbrief= dans l'URL > variable de build VITE_SIMBRIEF_USERNAME */

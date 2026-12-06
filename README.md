@@ -71,6 +71,8 @@ src/
   App.vue                   template du support (HTML/SVG)
   composables/
     useOverlay.js            logique metier : donnees compagnies, SimBrief, mode manuel
+  assets/
+    logos/                   logos des compagnies (PNG/SVG, integres dans dist/index.html)
 scss/
   overlay.scss               assemble les partials via @use
   _variables.scss             custom properties CSS (couleurs, echelle)
@@ -80,8 +82,6 @@ scss/
   _badge.scss                 bandeau logo compagnie
   _light.scss                 LED verte
   _animations.scss            animations CSS (power-on, groove runner, LED pulse...)
-public/
-  logos/                     logos des compagnies (PNG/SVG, copies tels quels dans dist/)
 scripts/
   screenshot.mjs              capture Playwright du rendu
 docs/
@@ -100,7 +100,7 @@ const COMPAGNIES = {
 }
 ```
 
-Chaque logo doit exister dans `public/logos/` (PNG ou SVG, fond transparent). Si le fichier est absent ou que le code ne correspond a aucune compagnie, le bandeau reste vide.
+Chaque logo doit exister dans `src/assets/logos/` (PNG ou SVG, fond transparent) ; il est integre directement dans `dist/index.html` au build. Si le fichier est absent ou que le code ne correspond a aucune compagnie, le bandeau reste vide.
 
 ## Screenshot automatique (CI)
 
