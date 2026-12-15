@@ -46,6 +46,7 @@ const COMPAGNIES = {
   AEE: { nom: 'Aegean Airlines',   logo: 'aegean.svg' },
   TJT: { nom: 'Twin Jet',          logo: 'twin-jet.svg' },
   DAH: { nom: 'Air Algerie',       logo: 'air-algerie.svg' },
+  EDW: { nom: 'Edelweiss Air',     logo: 'edelweiss.png' },
 }
 
 /* Nom du paramètre d'URL pour forcer une compagnie manuellement : ?cie=AFR */
