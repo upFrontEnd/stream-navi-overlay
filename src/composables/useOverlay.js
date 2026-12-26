@@ -29,7 +29,7 @@ const COMPAGNIES = {
   DAH: { nom: 'Air Algerie',       logo: 'air-algerie.svg' },
   EDW: { nom: 'Edelweiss Air',     logo: 'edelweiss.png' },
   CCM: { nom: 'Air Corsica',       logo: 'air-corsica.svg' },
-  DHL: { nom: 'DHL',               logo: 'dhl.svg' },
+  DHL: { nom: 'DHL',               logo: 'dhl.png' },
 }
 
 /* Nom du paramètre d'URL pour forcer une compagnie manuellement : ?cie=AFR */
