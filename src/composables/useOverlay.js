@@ -7,30 +7,17 @@
 
 import { ref, onMounted } from 'vue'
 
-/* Logos intégrés au bundle (data URI dans dist/index.html), indexés par nom de fichier */
-const LOGOS = Object.fromEntries(
-  Object.entries(
-    import.meta.glob('../assets/logos/*', { eager: true, query: '?url', import: 'default' })
-  ).map(([chemin, url]) => [chemin.split('/').pop(), url])
-)
+/* Catalogue des compagnies : table Supabase `airlines`, gérée depuis l'admin
+   du site (page Compagnies). La clé anon est publique, la table est en
+   lecture seule pour elle (RLS). */
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '')
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
+const CATALOGUE_URL = SUPABASE_URL + '/rest/v1/airlines?select=icao,name,logo_path&logo_path=not.is.null'
+const LOGOS_URL = SUPABASE_URL + '/storage/v1/object/public/site-uploads/'
 
-const COMPAGNIES = {
-  AFR: { nom: 'Air France',        logo: 'air-france.svg' },
-  TVF: { nom: 'Transavia',         logo: 'transavia.svg' },
-  EZY: { nom: 'easyJet',           logo: 'easyjet.svg' },
-  RYR: { nom: 'Ryanair',           logo: 'ryanair.svg' },
-  KLM: { nom: 'KLM',               logo: 'klm.svg' },
-  DLH: { nom: 'Lufthansa',         logo: 'lufthansa.svg' },
-  BAW: { nom: 'British Airways',   logo: 'british-airways.svg' },
-  IBE: { nom: 'Iberia',            logo: 'iberia.svg' },
-  CRL: { nom: 'Corsair',           logo: 'corsair.png' },
-  FWI: { nom: 'Air Caraibes',      logo: 'air-caraibes.svg' },
-  SWR: { nom: 'SWISS',             logo: 'swiss.png' },
-  DAH: { nom: 'Air Algerie',       logo: 'air-algerie.svg' },
-  EDW: { nom: 'Edelweiss Air',     logo: 'edelweiss.png' },
-  CCM: { nom: 'Air Corsica',       logo: 'air-corsica.svg' },
-  DHL: { nom: 'DHL',               logo: 'dhl.png' },
-}
+/* Dernier catalogue reçu, réutilisé si Supabase est injoignable au démarrage */
+const CATALOGUE_CACHE = 'overlay-navi:compagnies'
+const CATALOGUE_INTERVALLE_MS = 60000
 
 /* Nom du paramètre d'URL pour forcer une compagnie manuellement : ?cie=AFR */
 const PARAMETRE = 'cie'
@@ -44,12 +31,46 @@ export function useOverlay() {
   const logoSrc = ref('')
   const logoAlt = ref('')
 
+  let compagnies = lireCache()
+  /* Dernier code demandé : réappliqué à chaque mise à jour du catalogue */
+  let codeCourant = ''
+
   function afficher(code) {
-    const cle = String(code || '').trim().toUpperCase()
-    const compagnie = COMPAGNIES[cle]
-    if (!compagnie || !LOGOS[compagnie.logo]) return
+    codeCourant = String(code || '').trim().toUpperCase()
+    const compagnie = compagnies[codeCourant]
+    if (!compagnie) return
     logoAlt.value = compagnie.nom
-    logoSrc.value = LOGOS[compagnie.logo]
+    logoSrc.value = compagnie.logo
+  }
+
+  function lireCache() {
+    try {
+      return JSON.parse(localStorage.getItem(CATALOGUE_CACHE)) || {}
+    } catch (e) {
+      return {}
+    }
+  }
+
+  function chargerCatalogue() {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      console.warn('[overlay] VITE_SUPABASE_URL ou VITE_SUPABASE_ANON_KEY manquant au build')
+      return
+    }
+    fetch(CATALOGUE_URL, { cache: 'no-store', headers: { apikey: SUPABASE_ANON_KEY } })
+      .then(reponse => {
+        if (!reponse.ok) throw new Error('HTTP ' + reponse.status)
+        return reponse.json()
+      })
+      .then(lignes => {
+        compagnies = Object.fromEntries(
+          lignes.map(l => [l.icao, { nom: l.name, logo: LOGOS_URL + l.logo_path }])
+        )
+        try {
+          localStorage.setItem(CATALOGUE_CACHE, JSON.stringify(compagnies))
+        } catch (e) {}
+        if (codeCourant) afficher(codeCourant)
+      })
+      .catch(erreur => console.warn('[overlay] Catalogue des compagnies inaccessible :', erreur))
   }
 
   /* Priorité : ?simbrief= dans l'URL > variable de build VITE_SIMBRIEF_USERNAME */
@@ -116,8 +137,11 @@ export function useOverlay() {
     /* API publique : overlay.compagnie('AFR') / overlay.liste() depuis la console OBS */
     window.overlay = {
       compagnie: afficher,
-      liste: () => Object.keys(COMPAGNIES),
+      liste: () => Object.keys(compagnies),
     }
+
+    chargerCatalogue()
+    setInterval(chargerCatalogue, CATALOGUE_INTERVALLE_MS)
 
     /* Mode manuel prioritaire (?cie= ou #CODE) */
     const manuel = codeManuel()

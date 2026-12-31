@@ -70,7 +70,7 @@ src/
   main.js                   bootstrap Vue + import SCSS global
   App.vue                   template du support (HTML/SVG)
   composables/
-    useOverlay.js            logique metier : donnees compagnies, SimBrief, mode manuel
+    useOverlay.js            logique metier : catalogue Supabase, SimBrief, mode manuel
   assets/
     logos/                   logos des compagnies (PNG/SVG, integres dans dist/index.html)
 scss/
@@ -90,17 +90,16 @@ docs/
 
 ## Compagnies et logos
 
-La liste des compagnies se configure dans `src/composables/useOverlay.js` (objet `COMPAGNIES`), avec le prefixe ICAO du callsign comme cle :
+Les compagnies (code OACI, nom, logo) se gerent depuis l'admin du site Skyflyer Aviation, page **Compagnies**. Elles sont stockees dans la table Supabase `airlines`, et les logos dans le bucket public `site-uploads`.
 
-```js
-const COMPAGNIES = {
-  AFR: { nom: 'Air France', logo: 'air-france.svg' },
-  EZY: { nom: 'easyJet',   logo: 'easyjet.svg' },
-  // ...
-}
+L'overlay relit ce catalogue toutes les 60 secondes, sans nouveau build. Si Supabase est injoignable, il reutilise le dernier catalogue recu. Une compagnie inconnue ou sans logo est ignoree : le bandeau garde son etat precedent.
+
+Deux variables sont necessaires au build, dans `.env.local` et dans les secrets GitHub Actions du depot :
+
 ```
-
-Chaque logo doit exister dans `src/assets/logos/` (PNG ou SVG, fond transparent, rogne au plus pres sans marges vides) ; il est agrandi ou reduit automatiquement pour remplir le bandeau sans deformation, et integre directement dans `dist/index.html` au build. Si le fichier est absent ou que le code ne correspond a aucune compagnie, le bandeau reste vide.
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+```
 
 ## Screenshot automatique (CI)
 
