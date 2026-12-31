@@ -12,7 +12,7 @@ import { ref, onMounted } from 'vue'
    lecture seule pour elle (RLS). */
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '')
 const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
-const CATALOGUE_URL = SUPABASE_URL + '/rest/v1/airlines?select=icao,name,logo_path&logo_path=not.is.null'
+const CATALOGUE_URL = SUPABASE_URL + '/rest/v1/airlines?select=*&logo_path=not.is.null'
 const LOGOS_URL = SUPABASE_URL + '/storage/v1/object/public/site-uploads/'
 
 /* Dernier catalogue reçu, réutilisé si Supabase est injoignable au démarrage */
@@ -30,6 +30,8 @@ const CURRENT_BUILD_TIME = typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME_
 export function useOverlay() {
   const logoSrc = ref('')
   const logoAlt = ref('')
+  /* Couleur de la plaque derriere le logo (vide : blanc defini en CSS) */
+  const logoFond = ref('')
 
   let compagnies = lireCache()
   /* Dernier code demandé : réappliqué à chaque mise à jour du catalogue */
@@ -41,6 +43,7 @@ export function useOverlay() {
     if (!compagnie) return
     logoAlt.value = compagnie.nom
     logoSrc.value = compagnie.logo
+    logoFond.value = compagnie.fond || ''
   }
 
   function lireCache() {
@@ -63,7 +66,7 @@ export function useOverlay() {
       })
       .then(lignes => {
         compagnies = Object.fromEntries(
-          lignes.map(l => [l.icao, { nom: l.name, logo: LOGOS_URL + l.logo_path }])
+          lignes.map(l => [l.icao, { nom: l.name, logo: LOGOS_URL + l.logo_path, fond: l.logo_bg }])
         )
         try {
           localStorage.setItem(CATALOGUE_CACHE, JSON.stringify(compagnies))
@@ -160,5 +163,5 @@ export function useOverlay() {
     setInterval(verifierNouvelleBuild, 60000)
   })
 
-  return { logoSrc, logoAlt }
+  return { logoSrc, logoAlt, logoFond }
 }

@@ -1,7 +1,7 @@
 <script setup>
 import { useOverlay } from './composables/useOverlay.js'
 
-const { logoSrc, logoAlt } = useOverlay()
+const { logoSrc, logoAlt, logoFond } = useOverlay()
 </script>
 
 <template>
@@ -32,7 +32,7 @@ const { logoSrc, logoAlt } = useOverlay()
       <path class="panel__streak" d="M115,611 H277"/>
       <path class="panel__runner" pathLength="100" d="M19,66 V560 C19,575 26,585 45,595 L97,612 Q107,618 122,618 H270 Q285,618 295,612 L347,595 C366,585 373,575 373,560 V66 Q373,46 353,46 H39 Q19,46 19,66 Z"/>
     </svg>
-    <div class="plate"></div>
+    <div class="plate" :style="{ backgroundColor: logoFond }"></div>
     <div class="ruler ruler--left"></div>
     <div class="ruler ruler--right"></div>
     <i class="screw screw--tl"></i>

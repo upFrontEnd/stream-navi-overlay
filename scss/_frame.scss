@@ -232,6 +232,7 @@ $cadre-y: 29px;
   box-sizing: border-box;
   border-radius: 4px;
   border: 2px solid #3b4955;
-  background: linear-gradient(180deg, #ffffff, #f1f1f1);
+  /* couleur propre a chaque compagnie (App.vue), blanc par defaut */
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.055)) #ffffff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 0 6px rgba(0, 0, 0, 0.12);
 }

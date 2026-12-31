@@ -90,7 +90,7 @@ docs/
 
 ## Compagnies et logos
 
-Les compagnies (code OACI, nom, logo) se gerent depuis l'admin du site Skyflyer Aviation, page **Compagnies**. Elles sont stockees dans la table Supabase `airlines`, et les logos dans le bucket public `site-uploads`.
+Les compagnies (code OACI, nom, logo, couleur de fond) se gerent depuis l'admin du site Skyflyer Aviation, page **Compagnies**. Elles sont stockees dans la table Supabase `airlines`, et les logos dans le bucket public `site-uploads`.
 
 L'overlay relit ce catalogue toutes les 60 secondes, sans nouveau build. Si Supabase est injoignable, il reutilise le dernier catalogue recu. Une compagnie inconnue ou sans logo est ignoree : le bandeau garde son etat precedent.
 
